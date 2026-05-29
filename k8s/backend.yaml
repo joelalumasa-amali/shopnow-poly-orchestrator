@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: 605199373880.dkr.ecr.eu-west-1.amazonaws.com/shopnow-backend:latest
+        ports:
+        - containerPort: 5000
+        env:
+        - name: REDIS_URL
+          value: redis://redis:6379
+        - name: DATABASE_URL
+          value: postgresql://postgres:password@postgres:5432/shopnow
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+  - port: 5000
+    targetPort: 5000
